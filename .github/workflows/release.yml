@@ -1,0 +1,104 @@
+name: release
+
+# Builds the plugin on every pull request, and publishes it when a version tag is pushed:
+#   git tag v1.6.1-everything.1 && git push origin v1.6.1-everything.1
+#
+# A tag always creates a GitHub release with everything-labs.rbxm attached.
+# It also updates the plugin on Roblox when the repository is set up for it (see FORK.md):
+#   variable ROBLOX_PLUGIN_ASSET_ID  -> asset id of the plugin to update
+#   secret   ROBLOSECURITY           -> cookie of an account that can edit that asset
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Rokit (rojo)
+        uses: CompeyDev/setup-rokit@v0.2.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build plugin
+        run: pnpm run build:rbxm
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: everything-labs
+          path: everything-labs.rbxm
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: everything-labs
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" everything-labs.rbxm \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
+
+  # Roblox has no API key support for plugins (Open Cloud can't upload them), so this uses the same
+  # cookie upload that "rojo upload" does locally. It only runs when ROBLOX_PLUGIN_ASSET_ID is set,
+  # and it's a separate job so a failed upload never blocks the GitHub release.
+  roblox:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.ROBLOX_PLUGIN_ASSET_ID != ''
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rokit (rojo)
+        uses: CompeyDev/setup-rokit@v0.2.1
+
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: everything-labs
+
+      - name: Publish to Roblox
+        env:
+          ROBLOSECURITY: ${{ secrets.ROBLOSECURITY }}
+          ASSET_ID: ${{ vars.ROBLOX_PLUGIN_ASSET_ID }}
+        run: |
+          if [ -z "$ROBLOSECURITY" ]; then
+            echo "::error::ROBLOX_PLUGIN_ASSET_ID is set but the ROBLOSECURITY secret is missing"
+            exit 1
+          fi
+          echo '{"name":"everything-labs","tree":{"$path":"everything-labs.rbxm"}}' > publish.project.json
+          rojo upload publish.project.json --asset_id "$ASSET_ID" --cookie "$ROBLOSECURITY"

@@ -7,8 +7,9 @@
 	"scripts": {
 		"build": "rbxtsc",
 		"watch": "rbxtsc -w",
-		"build:local": "npm run build && rojo build default.project.json --plugin ui-labs.rbxm",
-		"build:rbxm": "npm run build && rojo build default.project.json --output ui-labs.rbxm",
+		"build:local": "npm run build && rojo build default.project.json --plugin everything-labs.rbxm",
+		"build:rbxm": "npm run build && rojo build default.project.json --output everything-labs.rbxm",
+		"publish:roblox": "npm run build && rojo upload default.project.json",
 		"format": "prettier --write .",
 		"lint": "eslint ."
 	},

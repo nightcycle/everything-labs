@@ -1,3 +1,7 @@
+> **Everything Labs** is a fork of UI Labs that splits the plugin into separate Studio dock widgets
+> and adds [Osiris](https://github.com/nightcycle/osiris) stories. See [FORK.md](FORK.md) for what is different,
+> how to publish it and how to pull changes from UI Labs.
+
 ## UI Labs
 
 UI Labs is a Storybook-like plugin for roblox that allows you to visualize stories in real-time without needing to run your code
