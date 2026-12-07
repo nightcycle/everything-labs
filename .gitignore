@@ -7,6 +7,11 @@ yarn.lock
 .VSCodeCounter
 sourcemap.json
 ui-labs.rbxm
+everything-labs.rbxm
+
+.env
+.asphalt-debug
+__pycache__
 
 docs/.vitepress/dist
 docs/.vitepress/cache

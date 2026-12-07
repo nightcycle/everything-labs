@@ -1,0 +1,111 @@
+name: release
+
+# Builds the plugin on every pull request, and publishes it when a version tag is pushed:
+#   git tag v1.6.1-everything.1 && git push origin v1.6.1-everything.1
+#
+# A tag always creates a GitHub release with everything-labs.rbxm attached.
+# It also publishes a new version of the plugin on Roblox when the repository is set up for it (see FORK.md):
+#   secret   ROBLOX_OPEN_CLOUD_API_KEY  -> Open Cloud API key
+#   variable PUBLISH_UNIVERSE_ID        -> experience that the publishing task runs in
+#   variable PUBLISH_PLACE_ID           -> a published place of that experience
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Rokit (rojo)
+        uses: CompeyDev/setup-rokit@v0.2.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build plugin
+        run: pnpm run build:rbxm
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: everything-labs
+          path: everything-labs.rbxm
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: everything-labs
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" everything-labs.rbxm \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
+
+  # Publishes with an Open Cloud API key, through a Luau execution task (see scripts/publish.mjs).
+  # It only runs when the publishing experience is set, and it's a separate job so a failed
+  # publish never blocks the GitHub release.
+  roblox:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_UNIVERSE_ID != ''
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: publish-roblox
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: everything-labs
+
+      - name: Publish to Roblox
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+          PUBLISH_UNIVERSE_ID: ${{ vars.PUBLISH_UNIVERSE_ID }}
+          PUBLISH_PLACE_ID: ${{ vars.PUBLISH_PLACE_ID }}
+          ROBLOX_PLUGIN_ASSET_ID: ${{ vars.ROBLOX_PLUGIN_ASSET_ID }}
+          ROBLOX_CREATOR_ID: ${{ vars.ROBLOX_CREATOR_ID }}
+          ROBLOX_CREATOR_TYPE: ${{ vars.ROBLOX_CREATOR_TYPE }}
+        run: |
+          node scripts/publish.mjs --dry-run
+          node scripts/publish.mjs

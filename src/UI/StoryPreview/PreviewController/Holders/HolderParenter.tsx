@@ -1,4 +1,5 @@
 import React, { useMemo } from "@rbxts/react";
+import { useViewportFallback } from "Everything/ViewportFallback";
 import LifetimeComponent from "UI/Holders/LifetimeChildren/LifetimeComponent";
 
 import { CreateHolder } from ".";
@@ -14,7 +15,7 @@ interface HolderParenterProps {
 //This component parents your story.
 // Im using "LifetimeComponent" to delay the components unmounting and avoid to React destroying the story
 function HolderParenter(props: HolderParenterProps) {
-	const entry = props.Entry;
+	const entry = useViewportFallback(props.Entry);
 
 	const holdersMount = useMemo(() => {
 		const holders = new Map<HolderType, React.Element>();

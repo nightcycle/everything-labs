@@ -27,6 +27,6 @@ export default defineConfig(
 			"roblox-ts/no-any": "off"
 		}
 	},
-	globalIgnores(["out/**", "node_modules/**", "docs/**"]),
+	globalIgnores(["out/**", "node_modules/**", "docs/**", "src/Generated/**", "scripts/**"]),
 	prettierRecommended
 );

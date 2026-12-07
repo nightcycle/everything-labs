@@ -9,6 +9,7 @@ import React, {
 	useState
 } from "@rbxts/react";
 import { useProducer, useSelector } from "@rbxts/react-reflex";
+import { useDockWidgets } from "Everything/WidgetScope";
 import { selectActionsPinned } from "Reflex/PluginSettings";
 import { CreateTuple } from "Utils/MiscUtils";
 
@@ -34,6 +35,7 @@ export function StoryPanelProvider(props: PropsWithChildren) {
 	const { setActionsPinned } = useProducer<RootProducer>();
 
 	const actionsPinned = useSelector(selectActionsPinned);
+	const actionsDocked = useDockWidgets() !== undefined;
 
 	const contextValue = useMemo(() => {
 		const context: StoryPanelContext = {
@@ -44,7 +46,8 @@ export function StoryPanelProvider(props: PropsWithChildren) {
 
 			SetActionsPinned: setActionsPinned,
 			SetActionsHeight: (height: number) => {
-				setActionsHeight(math.max(height, 0));
+				// the actions panel takes no space from the preview when it is in its own dock widget
+				setActionsHeight(actionsDocked ? 0 : math.max(height, 0));
 			},
 			SetToolbarHovered: setToolbarHovered,
 			SetCanvasHeight: (height: number) => {
@@ -52,7 +55,7 @@ export function StoryPanelProvider(props: PropsWithChildren) {
 			}
 		};
 		return context;
-	}, [actionsPinned, toolbarHovered, canvasHeight]);
+	}, [actionsPinned, toolbarHovered, canvasHeight, actionsDocked]);
 
 	return <StoryPanelContext.Provider value={contextValue}>{props.children}</StoryPanelContext.Provider>;
 }

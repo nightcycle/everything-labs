@@ -7,6 +7,7 @@ import { Cast } from "Utils/MiscUtils";
 import { FusionChecker, FusionKeys } from "./Libraries/FusionCheck";
 import { GenericChecker, GenericKeys } from "./Libraries/GenericCheck";
 import { IrisChecker, IrisKeys } from "./Libraries/IrisCheck";
+import { OsirisChecker, OsirisKeys } from "./Libraries/OsirisCheck";
 import { ReactChecker, ReactKeys } from "./Libraries/ReactCheck";
 import { RoactChecker, RoactKeys } from "./Libraries/RoactCheck";
 import { VideChecker, VideKeys } from "./Libraries/VideCheck";
@@ -100,6 +101,7 @@ const LibraryNames: Record<LibraryType, string> = {
 	ReactLib: "React",
 	FusionLib: "Fusion",
 	IrisLib: "Iris",
+	OsirisLib: "Osiris",
 	VideLib: "Vide",
 	Generic: "Generic"
 };
@@ -109,6 +111,7 @@ const Checkers: Record<LibraryType, LibraryChecker> = {
 	ReactLib: ReactChecker,
 	FusionLib: FusionChecker,
 	IrisLib: IrisChecker,
+	OsirisLib: OsirisChecker,
 	VideLib: VideChecker,
 	Generic: GenericChecker
 };
@@ -117,6 +120,7 @@ const LibraryKeys: Record<LibraryType, string[]> = {
 	ReactLib: ReactKeys,
 	FusionLib: FusionKeys,
 	IrisLib: IrisKeys,
+	OsirisLib: OsirisKeys,
 	VideLib: VideKeys,
 	Generic: GenericKeys
 };

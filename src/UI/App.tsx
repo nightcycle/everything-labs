@@ -3,6 +3,7 @@ import { useSelector } from "@rbxts/react-reflex";
 import { DescriptionProvider } from "Context/DescriptionContext";
 import { ToolsProvider } from "Context/ToolsContext";
 import { UserInputProvider } from "Context/UserInputContext";
+import WidgetShell from "Everything/WidgetShell";
 import { controlNodes } from "Hooks/Reflex/Control/Explorer";
 import { controlModuleList } from "Hooks/Reflex/Control/ModuleList";
 import { controlStorybooks } from "Hooks/Reflex/Control/ModuleRequire/Storybooks";
@@ -34,8 +35,12 @@ function App(props: AppProps) {
 			<AppHolder>
 				<Div key={"Plugin"} Interactable={popup === undefined}>
 					<LeftList />
-					<SidePanel />
-					<StoryPanel />
+					<WidgetShell Widget={"Stories"} Fill={true}>
+						<SidePanel />
+					</WidgetShell>
+					<WidgetShell Widget={"Preview"}>
+						<StoryPanel />
+					</WidgetShell>
 				</Div>
 				<OverlayControl />
 			</AppHolder>

@@ -1,5 +1,6 @@
 import React from "@rbxts/react";
 import { useSelector } from "@rbxts/react-reflex";
+import { useIsActiveWidget, useWidgetScope } from "Everything/WidgetScope";
 import { selectPopup } from "Reflex/Overlay";
 import { Div } from "UI/Styles/Div";
 
@@ -15,12 +16,16 @@ function setProps(props: OverlayControlProps) {
 function OverlayControl(setprops: OverlayControlProps) {
 	const props = setProps(setprops);
 	const popup = useSelector(selectPopup);
+	const widgetScope = useWidgetScope();
+	const isActiveWidget = useIsActiveWidget();
 
 	return (
 		<Div key="Overlays" ZIndex={4}>
 			<DescriptionDisplay key={"DescriptionDisplay"} />
-			<MouseIconActions />
-			{popup ? popup.Element : undefined}
+			<Div key={"MouseIconActions"} Visible={isActiveWidget}>
+				<MouseIconActions />
+			</Div>
+			{popup && popup.Owner === widgetScope?.Name ? popup.Element : undefined}
 		</Div>
 	);
 }

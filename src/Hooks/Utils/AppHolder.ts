@@ -1,5 +1,6 @@
 import { useCallback } from "@rbxts/react";
 import { useSelector } from "@rbxts/react-reflex";
+import { useWidgetScope } from "Everything/WidgetScope";
 import { selectHolder } from "Reflex/Interface";
 
 /*
@@ -8,7 +9,7 @@ import { selectHolder } from "Reflex/Interface";
    this is needed because when I visualize the plugin in a story the main frame is not at [0, 0]
 */
 export function usePosition() {
-	const holder = useSelector(selectHolder);
+	const holder = useAppHolder();
 
 	const PositionSet = useCallback(
 		(mousePos: Vector2) => {
@@ -23,7 +24,9 @@ export function usePosition() {
 }
 
 export function useAppHolder() {
+	const widgetScope = useWidgetScope();
 	const holder = useSelector(selectHolder);
 
-	return holder;
+	// each dock widget has its own holder
+	return widgetScope ? widgetScope.Holder : holder;
 }
