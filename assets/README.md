@@ -26,5 +26,3 @@ and installed by Rokit.
   (see `.env.example`): an Open Cloud API key of the creator in `asphalt.toml` with `asset:read` and `asset:write`.
   Commit `asphalt.lock.toml` and `src/Generated/` afterwards.
 - `npm run icons:debug` renders them into `.asphalt-debug/` to look at, without uploading anything.
-
-Until the first sync, `src/Generated/PluginIcons` points the toolbar buttons at the UI Labs icons.

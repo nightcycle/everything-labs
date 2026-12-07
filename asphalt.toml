@@ -2,8 +2,8 @@
 # Asphalt 2.0.2. Uploads the plugin icons and generates src/Generated/PluginIcons (see assets/README.md).
 
 [creator]
-type = "user"
-id = 42223924
+type = "group"
+id = 4181328
 
 [codegen]
 typescript = true
