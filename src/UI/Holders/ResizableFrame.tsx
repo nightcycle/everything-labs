@@ -2,6 +2,8 @@ import { Signal } from "@rbxts/lemon-signal";
 import { useBindingListener } from "@rbxts/pretty-react-hooks";
 import React, { PropsWithChildren, useBinding, useEffect, useRef, useState } from "@rbxts/react";
 import { RunService } from "@rbxts/services";
+import DockedPanel from "Everything/DockedPanel";
+import { useWidgetScope } from "Everything/WidgetScope";
 import { useConnection } from "Hooks/Utils/Connection";
 import { Detector } from "UI/Styles/Detector";
 import { Div } from "UI/Styles/Div";
@@ -36,6 +38,7 @@ function setProps(props: ResizableFrameProps) {
 
 function ResizableFrame(setprops: ResizableFrameProps) {
 	const props = setProps(setprops);
+	const widgetScope = useWidgetScope();
 
 	const frameRef = useRef<Frame>();
 
@@ -132,6 +135,14 @@ function ResizableFrame(setprops: ResizableFrameProps) {
 
 	const dragHandleX = props.HandleAnchor === "Left" ? 0 : props.HandleAnchor === "Right" ? 1 : 0.5;
 	const dragHandleY = props.HandleAnchor === "Top" ? 0 : props.HandleAnchor === "Bottom" ? 1 : 0.5;
+
+	if (widgetScope && widgetScope.Fill) {
+		return (
+			<DockedPanel Scope={widgetScope} HolderProps={props.HolderProps} FrameProps={props.FrameProps}>
+				{props["children"]}
+			</DockedPanel>
+		);
+	}
 
 	return (
 		<Div

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "@rbxts/react";
 import { useActionsHeight, useActionsPinned } from "Context/StoryPanelContext";
+import { useDockWidgets } from "Everything/WidgetScope";
 import { useTheme } from "Hooks/Reflex/Use/Theme";
 import { useTween } from "Hooks/Utils/Tween";
 import ResizableFrame from "UI/Holders/ResizableFrame";
@@ -41,6 +42,7 @@ function ActionsPanel(setprops: ActionsPanelProps) {
 	const [selected, setSelected] = useState<string>();
 	const [pinned, setPinned] = useActionsPinned();
 	const [, setHeight] = useActionsHeight();
+	const docked = useDockWidgets() !== undefined; // pinning does nothing when the panel is in its own dock widget
 
 	const active = props.Active && props.Tabs.size() > 0;
 	const selectedRender = selected !== undefined ? props.Tabs.get(selected)?.Render : undefined;
@@ -149,16 +151,18 @@ function ActionsPanel(setprops: ActionsPanelProps) {
 						OnTabSelected={setSelected}
 						RightTabs={
 							<React.Fragment>
-								<ImageButton
-									ButtonName="AnchorActionsWindow"
-									Description={pinned ? "Floating Window" : "Anchored Window"}
-									key={"PinIcon"}
-									Icon={pinned ? "rbxassetid://15825809564" : "rbxassetid://15825810568"}
-									IconTransparency={0.3}
-									Size={UDim2.fromOffset(21, 21)}
-									IconScale={0.8}
-									OnClick={onPinnedToggle}
-								/>
+								{!docked && (
+									<ImageButton
+										ButtonName="AnchorActionsWindow"
+										Description={pinned ? "Floating Window" : "Anchored Window"}
+										key={"PinIcon"}
+										Icon={pinned ? "rbxassetid://15825809564" : "rbxassetid://15825810568"}
+										IconTransparency={0.3}
+										Size={UDim2.fromOffset(21, 21)}
+										IconScale={0.8}
+										OnClick={onPinnedToggle}
+									/>
+								)}
 							</React.Fragment>
 						}
 					/>

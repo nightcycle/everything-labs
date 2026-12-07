@@ -1,10 +1,12 @@
 import React from "@rbxts/react";
 import { createProducer } from "@rbxts/reflex";
+import { GetActiveWidget } from "Everything/ActiveWidget";
 
 interface OverlayEntry {
 	Key: string;
 	Element: React.Element;
 	Identifier?: unknown;
+	Owner?: string; // dock widget that the popup was opened from
 }
 interface HintEntry {
 	Id: string;
@@ -32,7 +34,8 @@ export const OverlayProducer = createProducer(initialState, {
 			popup: {
 				Key: key,
 				Element: element,
-				Identifier: identifier
+				Identifier: identifier,
+				Owner: GetActiveWidget()
 			}
 		};
 	},
