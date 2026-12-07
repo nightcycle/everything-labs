@@ -1,3 +1,5 @@
+<img src="assets/plugin/Logo.png" alt="Everything Labs" width="96" />
+
 > **Everything Labs** is a fork of UI Labs that splits the plugin into separate Studio dock widgets
 > and adds [Osiris](https://github.com/nightcycle/osiris) stories. See [FORK.md](FORK.md) for what is different,
 > how to publish it and how to pull changes from UI Labs.

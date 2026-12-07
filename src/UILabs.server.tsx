@@ -5,6 +5,7 @@ import { ReflexProvider } from "@rbxts/react-reflex";
 import { Root, createLegacyRoot } from "@rbxts/react-roblox";
 import { RunService } from "@rbxts/services";
 import { CreateDockWidgets } from "Everything/DockWidgets";
+import PluginIcons from "Generated/PluginIcons";
 import { RootProducer } from "Reflex";
 import Plugin from "UI/Plugin";
 import { IsLocalPlugin } from "Utils/MiscUtils";
@@ -17,7 +18,7 @@ if (!RunService.IsRunning() || RunService.IsEdit()) {
 	// Everything Labs: the story tree, the controls and the preview are separate dock widgets,
 	// each one with a toolbar button that toggles it (see Everything/DockWidgets)
 	const dock = CreateDockWidgets(plugin, toolbar, isLocal);
-	const stopButton = toolbar.CreateButton("Stop", "Stop Everything Labs", "rbxassetid://13960086023");
+	const stopButton = toolbar.CreateButton("Stop", "Stop Everything Labs", PluginIcons.Stop);
 
 	stopButton.ClickableWhenViewportHidden = true;
 

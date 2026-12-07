@@ -9,7 +9,10 @@
 		"watch": "rbxtsc -w",
 		"build:local": "npm run build && rojo build default.project.json --plugin everything-labs.rbxm",
 		"build:rbxm": "npm run build && rojo build default.project.json --output everything-labs.rbxm",
-		"publish:roblox": "npm run build && rojo upload default.project.json",
+		"publish:roblox": "npm run build:rbxm && node scripts/publish.mjs",
+		"icons:build": "python scripts/build-icons.py",
+		"icons:debug": "asphalt sync debug",
+		"icons:sync": "asphalt sync cloud",
 		"format": "prettier --write .",
 		"lint": "eslint ."
 	},

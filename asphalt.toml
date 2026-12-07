@@ -1,0 +1,15 @@
+#:schema https://raw.githubusercontent.com/jackTabsCode/asphalt/refs/heads/main/schema.json
+# Asphalt 2.0.2. Uploads the plugin icons and generates src/Generated/PluginIcons (see assets/README.md).
+
+[creator]
+type = "user"
+id = 42223924
+
+[codegen]
+typescript = true
+style = "nested"
+strip_extensions = true
+
+[inputs.PluginIcons]
+path = "assets/plugin/*"
+output_path = "src/Generated"

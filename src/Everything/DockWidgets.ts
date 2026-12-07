@@ -1,4 +1,5 @@
 import { Signal } from "@rbxts/lemon-signal";
+import PluginIcons from "Generated/PluginIcons";
 
 /*
    Everything Labs splits the plugin into separate Studio dock widgets instead of one window.
@@ -24,17 +25,13 @@ interface WidgetDefinition {
 // Toolbar buttons are created in this order
 export const WidgetOrder: WidgetName[] = ["Stories", "Controls", "Preview"];
 
-// TODO: the three buttons share the UI Labs logo until they get their own icons
-const PLACEHOLDER_ICON = "rbxassetid://13858107432";
-const PLACEHOLDER_ICON_DEV = "rbxassetid://16652065460";
-
 export const WidgetDefinitions: Record<WidgetName, WidgetDefinition> = {
 	Stories: {
 		Id: "EverythingLabs_Stories",
 		Title: "Stories",
 		ButtonText: "Stories",
 		Tooltip: "Toggle the story tree",
-		Icon: PLACEHOLDER_ICON,
+		Icon: PluginIcons.Stories,
 		DockState: Enum.InitialDockState.Left,
 		Size: new Vector2(280, 500),
 		MinSize: new Vector2(160, 200)
@@ -44,7 +41,7 @@ export const WidgetDefinitions: Record<WidgetName, WidgetDefinition> = {
 		Title: "Story Controls",
 		ButtonText: "Controls",
 		Tooltip: "Toggle the story control panel",
-		Icon: PLACEHOLDER_ICON,
+		Icon: PluginIcons.Controls,
 		DockState: Enum.InitialDockState.Bottom,
 		Size: new Vector2(500, 260),
 		MinSize: new Vector2(220, 120)
@@ -54,7 +51,7 @@ export const WidgetDefinitions: Record<WidgetName, WidgetDefinition> = {
 		Title: "Story Preview",
 		ButtonText: "Preview",
 		Tooltip: "Toggle the story preview. Stories render in the viewport while it is closed",
-		Icon: PLACEHOLDER_ICON,
+		Icon: PluginIcons.Preview,
 		DockState: Enum.InitialDockState.Float,
 		Size: new Vector2(800, 500),
 		MinSize: new Vector2(300, 200)
@@ -98,11 +95,7 @@ export function CreateDockWidgets(plugin: Plugin, toolbar: PluginToolbar, isLoca
 		widget.Name = isLocal ? `${definition.Id}(DEV)` : definition.Id;
 		widget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
 
-		const button = toolbar.CreateButton(
-			definition.ButtonText,
-			definition.Tooltip,
-			isLocal ? PLACEHOLDER_ICON_DEV : definition.Icon
-		);
+		const button = toolbar.CreateButton(definition.ButtonText, definition.Tooltip, definition.Icon);
 		button.ClickableWhenViewportHidden = true;
 		button.SetActive(widget.Enabled);
 
