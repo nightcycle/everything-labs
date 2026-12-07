@@ -6,6 +6,7 @@ import Functional from "./Functional";
 import FusionLib from "./FusionLib";
 import Generic from "./Generic";
 import IrisLib from "./IrisLib";
+import OsirisLib from "./OsirisLib";
 import ReactLib from "./RoactReact/ReactLib";
 import RoactLib from "./RoactReact/RoactLib";
 import VideLib from "./VideLib";
@@ -28,6 +29,7 @@ const MountingMap: { [K in MountType]: Mounter<K> } = {
 	ReactLib: ReactLib,
 	FusionLib: FusionLib,
 	IrisLib: IrisLib,
+	OsirisLib: OsirisLib,
 	VideLib: VideLib,
 	Generic: Generic
 };
