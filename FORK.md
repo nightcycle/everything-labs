@@ -79,20 +79,34 @@ This needs no setup. The same workflow (`.github/workflows/release.yml`) also bu
 
 ### Publishing to Roblox
 
-Roblox has no API key support for plugins (Open Cloud can't upload them), so the only automated way is the
-cookie upload that `rojo upload` uses.
+The same tag also publishes a new version of the plugin on Roblox, with an Open Cloud API key and no account
+cookie. The build is uploaded as the input of an
+[Open Cloud Luau execution](https://create.roblox.com/docs/cloud/reference/features/luau-execution) task that
+calls `AssetService:CreateAssetVersionAsync` with `Enum.AssetType.Plugin`, the same route Rojo uses for its plugin.
 
-- **From your machine**: `npm run publish:roblox -- --asset_id <plugin asset id>`.
-  Rojo uses the account that is logged in Studio, nothing has to be stored anywhere.
-- **From the release workflow**: optional, it runs on version tags once both of these exist in the repository settings:
-  - variable `ROBLOX_PLUGIN_ASSET_ID`: asset id of the plugin to update
-  - secret `ROBLOSECURITY`: `.ROBLOSECURITY` cookie of an account that can edit that asset
+The plugin, its owner and its listing text are in `scripts/publish.json`. The rest is set in the repository
+settings (or in `.env` to publish from your machine, see `.env.example`):
 
-  The cookie gives full access to the account, so use a separate account that only has access to the plugin.
-  Roblox can also invalidate cookies that get used from a new location, so this upload is less reliable than
-  the local one. A failed upload does not affect the GitHub release.
+| Name                        | Kind     | Value                                                     |
+| --------------------------- | -------- | --------------------------------------------------------- |
+| `ROBLOX_OPEN_CLOUD_API_KEY` | Secret   | Open Cloud API key                                        |
+| `PUBLISH_UNIVERSE_ID`       | Variable | Experience that the publishing task runs in               |
+| `PUBLISH_PLACE_ID`          | Variable | A published place of that experience                      |
+| `ROBLOX_PLUGIN_ASSET_ID`    | Variable | Optional, overrides the plugin asset id in `publish.json` |
 
-The plugin asset has to exist first: publish it once from Studio (right click the built model > Publish as Plugin).
+The key needs Luau execution sessions (read and write) on the publishing experience, and the Assets API (read and
+write) for the creator that owns the plugin. The task never saves or changes the place, so any empty experience
+kept for this works. The Roblox job is skipped until `PUBLISH_UNIVERSE_ID` is set, and a failed publish does not
+affect the GitHub release.
+
+- `npm run publish:roblox` builds and publishes from your machine.
+- `node scripts/publish.mjs --dry-run` checks the configuration and the build without sending anything.
+
+## Icons
+
+The logo is the UI Labs logo with its hue shifted, and the toolbar icons are made from Material icons.
+[Asphalt](https://github.com/jackTabsCode/asphalt) uploads them and generates the asset ids the plugin uses:
+`npm run icons:sync`, with `ASPHALT_API_KEY` in `.env`. See [assets/README.md](assets/README.md).
 
 ## Pulling changes from UI Labs
 
@@ -101,27 +115,28 @@ git fetch upstream
 git merge upstream/main
 ```
 
-The fork is written to keep this merge small. Everything new lives in `src/Everything/`, plus the Osiris
+The fork is written to keep this merge small. Everything new lives in `src/Everything/` and `src/Generated/`, plus the Osiris
 mounter (`Mounters/OsirisLib`, `StoryCheck/Libraries/OsirisCheck.ts`). Upstream files only get the few lines
 that hook those in:
 
-| Upstream file                                       | Change                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------- |
-| `src/UILabs.server.tsx`                             | Creates the dock widgets and toolbar buttons (largest change) |
-| `src/UI/Plugin.tsx`                                 | Provides the dock widgets to the app                          |
-| `src/UI/App.tsx`                                    | Story tree and preview are wrapped in a `WidgetShell`         |
-| `src/UI/StoryPanel/PanelRender.tsx`                 | Imports the docked actions panel                              |
-| `src/UI/StoryPanel/ActionsPanel/index.tsx`          | Hides the pin button when docked                              |
-| `src/UI/Holders/ResizableFrame.tsx`                 | Fills the widget when it is the root panel of one             |
-| `src/UI/Overlays/OverlayControl.tsx`                | Popups render in the widget they were opened from             |
-| `src/Reflex/Overlay.ts`                             | Popups remember the widget they were opened from              |
-| `src/Hooks/Utils/AppHolder.ts`                      | Positions are relative to the widget of the component         |
-| `src/Context/StoryPanelContext.tsx`                 | A docked actions panel takes no space from the preview        |
-| `.../PreviewController/Holders/HolderParenter.tsx`  | Stories go to the viewport while the preview is closed        |
-| `.../PreviewController/Mounters/index.tsx`          | Registers the Osiris mounter                                  |
-| `.../PreviewController/StoryCheck/LibraryDefine.ts` | Registers the Osiris checker                                  |
-| `.../PreviewController/StoryCheck/StoryCheck.ts`    | Adds the Osiris story type                                    |
-| `package.json`, `.gitignore`                        | Build output is named `everything-labs.rbxm`, publish script  |
+| Upstream file                                       | Change                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `src/UILabs.server.tsx`                             | Creates the dock widgets and toolbar buttons (largest change)                   |
+| `src/UI/Plugin.tsx`                                 | Provides the dock widgets to the app                                            |
+| `src/UI/App.tsx`                                    | Story tree and preview are wrapped in a `WidgetShell`                           |
+| `src/UI/StoryPanel/PanelRender.tsx`                 | Imports the docked actions panel                                                |
+| `src/UI/StoryPanel/ActionsPanel/index.tsx`          | Hides the pin button when docked                                                |
+| `src/UI/Holders/ResizableFrame.tsx`                 | Fills the widget when it is the root panel of one                               |
+| `src/UI/Overlays/OverlayControl.tsx`                | Popups render in the widget they were opened from                               |
+| `src/Reflex/Overlay.ts`                             | Popups remember the widget they were opened from                                |
+| `src/Hooks/Utils/AppHolder.ts`                      | Positions are relative to the widget of the component                           |
+| `src/Context/StoryPanelContext.tsx`                 | A docked actions panel takes no space from the preview                          |
+| `.../PreviewController/Holders/HolderParenter.tsx`  | Stories go to the viewport while the preview is closed                          |
+| `.../PreviewController/Mounters/index.tsx`          | Registers the Osiris mounter                                                    |
+| `.../PreviewController/StoryCheck/LibraryDefine.ts` | Registers the Osiris checker                                                    |
+| `.../PreviewController/StoryCheck/StoryCheck.ts`    | Adds the Osiris story type                                                      |
+| `package.json`, `.gitignore`, `rokit.toml`          | Build output is named `everything-labs.rbxm`, publish and icon scripts, Asphalt |
+| `eslint.config.js`, `.prettierignore`               | Generated icons and scripts are not linted                                      |
 
 When the app is not given dock widgets (e.g: `Stories/UILabs.story`), all of the above falls back to the
 upstream single window layout.

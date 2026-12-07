@@ -1,0 +1,7 @@
+{
+	"assetId": 101929495367908,
+	"name": "Everything-Labs",
+	"description": "A fork of UI Labs that splits the storybook into dockable Studio widgets: the story tree, the story controls and the preview each dock on their own. Stories render in the viewport while the preview is closed, and Osiris stories are supported.",
+	"creatorId": 42223924,
+	"creatorType": "User"
+}
