@@ -1,6 +1,6 @@
-## UI Labs
+## Everything Labs
 
-UI Labs is a Storybook-like plugin for roblox that allows you to visualize stories in real-time without needing to run your code
+Everything Labs is a fork of the amazing UI-Labs with the goal of breaking it up into multiple windows to allow for the easier running of non-UI stories in the workspace
 
 ### Find the plugin:
 
