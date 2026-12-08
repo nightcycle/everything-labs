@@ -4,8 +4,8 @@ UI Labs is a Storybook-like plugin for roblox that allows you to visualize stori
 
 ### Find the plugin:
 
-- [Roblox Store](https://create.roblox.com/store/asset/14293316215/UI-Labs)
-- [GitHub](https://github.com/PepeElToro41/ui-labs/releases)
+- [Roblox Store](https://create.roblox.com/store/asset/101929495367908/EverythingLabs)
+- [GitHub](https://github.com/nightcycle/everything-labs/releases)
 
 ### Find the documentation:
 
